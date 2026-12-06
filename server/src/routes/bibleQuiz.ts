@@ -172,6 +172,26 @@ export async function generateQuiz(anthropic: Anthropic, prompt: string): Promis
     .filter((q) => q.question && q.options.length === 4 && q.options.includes(q.answer));
 }
 
+/** 퀴즈를 만들다 난 오류를 화면에 보여줄 문구로 바꿉니다. 관리자가 원인을 짐작할 수 있게 오류 종류를 나눠 적습니다. */
+export function quizErrorMessage(err: unknown): string {
+  if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
+    return "Claude API 키에 문제가 있어요. 관리자에게 알려주세요. (API 키 확인 필요)";
+  }
+  if (err instanceof Anthropic.RateLimitError) {
+    return "지금 요청이 많아요. 1~2분 뒤에 다시 시도해주세요.";
+  }
+  if (err instanceof Anthropic.BadRequestError) {
+    return `Claude API가 요청을 받지 않았어요. 관리자에게 알려주세요. (크레딧 잔액 등 확인 필요: ${err.message})`;
+  }
+  if (err instanceof Anthropic.APIConnectionError) {
+    return "Claude 서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요.";
+  }
+  if (err instanceof Anthropic.APIError && (err.status ?? 0) >= 500) {
+    return "Claude 서버가 잠시 바빠요. 잠시 후 다시 시도해주세요.";
+  }
+  return "퀴즈를 생성하는 데 문제가 발생했습니다. 다시 시도해주세요.";
+}
+
 router.post("/", async (req, res) => {
   if (!quizClient) {
     res.status(503).json({ error: "성경퀴즈가 아직 설정되지 않았어요. 관리자에게 알려주세요." });
@@ -194,7 +214,7 @@ router.post("/", async (req, res) => {
     res.json({ questions });
   } catch (err) {
     console.error(err);
-    res.status(502).json({ error: "퀴즈를 생성하는 데 문제가 발생했습니다. 다시 시도해주세요." });
+    res.status(502).json({ error: quizErrorMessage(err) });
   }
 });
 

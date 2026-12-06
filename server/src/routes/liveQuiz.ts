@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from "express";
 import { z } from "zod/v4";
 import { prisma } from "../db.js";
 import { requireAuth } from "../auth/middleware.js";
-import { createQuiz, quizClient, quizRequestSchema, type Question } from "./bibleQuiz.js";
+import { createQuiz, quizClient, quizErrorMessage, quizRequestSchema, type Question } from "./bibleQuiz.js";
 
 /**
  * 목장원이 각자 휴대폰으로 같은 문제를 동시에 푸는 "다 함께 풀기" 성경퀴즈입니다.
@@ -177,7 +177,7 @@ router.post("/create", async (req, res) => {
   } catch (err) {
     console.error(err);
     if (game === g) game = null;
-    res.status(502).json({ error: "퀴즈를 생성하는 데 문제가 발생했습니다. 다시 시도해주세요." });
+    res.status(502).json({ error: quizErrorMessage(err) });
   }
 });
 
