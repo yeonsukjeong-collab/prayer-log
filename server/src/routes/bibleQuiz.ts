@@ -154,7 +154,8 @@ export async function generateQuiz(anthropic: Anthropic, prompt: string): Promis
     // Claude가 안전 정책으로 거절하면 같은 요청을 다른 모델로 자동으로 다시 시도합니다.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    output_config: { format: zodOutputFormat(quizSchema) },
+    // 퀴즈는 깊은 추론이 필요 없어서 생각하는 양을 줄여(effort: low) 출제 시간과 비용을 줄입니다.
+    output_config: { effort: "low", format: zodOutputFormat(quizSchema) },
     messages: [{ role: "user", content: prompt }],
   });
 
