@@ -10,6 +10,9 @@ const MEMBERS: { name: string; isLeader?: boolean; isAdmin?: boolean }[] = [
   { name: "이종준" },
   { name: "박진현" },
   { name: "정재윤" },
+  { name: "이가은" },
+  { name: "김우혁" },
+  { name: "김효원" },
 ];
 
 async function main() {

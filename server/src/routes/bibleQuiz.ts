@@ -107,7 +107,7 @@ export function buildPrompt(
 
 - 보기는 반드시 4개이고, answer는 보기 중 하나와 글자까지 정확히 같아야 해.
 - 정답이 성경 본문으로 분명하게 확인되는 문제만 내줘. 해석이 갈리는 내용은 피해줘.
-- explanation에는 정답에 대한 짧은 해설과 근거가 되는 성경 구절(예: 창세기 3:1)을 적어줘.
+- explanation에는 정답에 대한 짧은 해설과 근거가 되는 성경 구절(예: 창세기 3:1)을 적어줘. 보기는 화면에서 순서가 섞이니 해설에 "1번", "첫 번째 보기" 같은 번호는 쓰지 말고 정답 내용으로 말해줘.
 - 누구나 떠올리는 가장 유명한 장면만 반복하지 말고, 범위 곳곳에서 고르게 골라 매번 새로운 문제를 내줘.
 - 이번에는 특히 ${angles.join(", ")}을(를) 묻는 문제를 섞어 줘.${
     range ? `\n- 이번에는 주로 ${range} 안에서 출제해줘.` : ""
@@ -163,10 +163,14 @@ export async function generateQuiz(anthropic: Anthropic, prompt: string): Promis
   const questions = response.parsed_output?.questions ?? [];
 
   // 보기가 4개가 아니거나 정답이 보기에 없는 문제는 빼고 보여줍니다.
+  // Claude는 정답을 첫 번째 보기에 두는 경향이 있어서 보기 순서를 무작위로 섞습니다(정답은 글자로 맞춰 봅니다).
   return questions
     .map((q) => ({
       question: q.question.trim(),
-      options: q.options.map((o) => o.trim()),
+      options: pickRandom(
+        q.options.map((o) => o.trim()),
+        q.options.length,
+      ),
       answer: q.answer.trim(),
       explanation: q.explanation.trim(),
     }))
